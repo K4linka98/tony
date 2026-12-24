@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tony — mãos e olhos para a sua IA</title>
+<meta name="description" content="Tony: a skill que deixa Claude, Codex, Kimi e Gemini usarem o computador — frases em português, servidor MCP com visão, mouse, teclado e memória de lições.">
+<style>
+  :root {
+    --bg: #14181f; --panel: #1b2029; --line: #2a313d; --text: #e3e7ee; --muted: #9aa4b2;
+    --accent: #78dcff; --accent-2: #9be7a6; --warn: #ffcf70;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 72px 0 40px; text-align: center; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 0 0 12px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .lead { font-size: 1.2rem; color: var(--muted); max-width: 720px; margin: 0 auto 28px; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; text-decoration: none; font-weight: 600;
+         border: 1px solid var(--line); color: var(--text); background: var(--panel); }
+  .btn.primary { background: var(--accent); color: #0d1117; border-color: var(--accent); }
+  .demo { margin: 32px auto 0; max-width: 900px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+          background: #000; }
+  .demo img { display: block; width: 100%; height: auto; }
+  .caption { color: var(--muted); font-size: .9rem; text-align: center; margin-top: 10px; }
+  section { padding: 48px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.7rem; margin: 0 0 18px; }
+  .loop { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; counter-reset: s; }
+  .loop div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .loop div::before { counter-increment: s; content: counter(s); display: block; color: var(--accent);
+                      font-weight: 700; font-size: 1.3rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 1.15rem; }
+  .card p { margin: 0; color: var(--muted); }
+  code, pre { font-family: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, monospace; }
+  code { background: #232a35; padding: 2px 6px; border-radius: 6px; font-size: .92em; }
+  pre { background: #0f1319; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; overflow-x: auto;
+        font-size: .92rem; line-height: 1.5; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tabs button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+                 padding: 8px 14px; cursor: pointer; font: inherit; }
+  .tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td code { white-space: nowrap; }
+  @media (max-width: 600px) {
+    td code { white-space: normal; overflow-wrap: anywhere; }
+    th, td { padding: 8px 6px; }
+  }
+  .ok { color: var(--accent-2); }
+  .note { border-left: 3px solid var(--warn); padding: 4px 0 4px 14px; color: var(--muted); }
+  footer { padding: 36px 0 56px; color: var(--muted); text-align: center; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Tony — <span>mãos e olhos</span> para a sua IA</h1>
+  <p class="lead">A IA (Claude, Codex, Kimi, Gemini) pensa. O Tony enxerga a tela, clica, digita e lembra o que deu
+    certo. Em Linux, Windows e macOS.</p>
+  <div class="buttons">
+    <a class="btn primary" href="#instalar">Instalar</a>
+    <a class="btn" href="https://github.com/K4linka98/tony">Código no GitHub</a>
+    <a class="btn" href="https://github.com/K4linka98/tony/blob/main/CONTRIBUTING.md">Contribuir</a>
+  </div>
+  <div class="demo">
+    <img src="demo.gif" alt="Demonstração: a IA abre um editor, clica em botões pelo nome, escreve com acentos, roda vários passos de uma vez e fecha o editor clicando em Descartar" loading="lazy" width="900" height="754">
+  </div>
+  <p class="caption">Gravação real no KDE Wayland: <code>click_text</code>, <code>paste_text</code>,
+    <code>find_text</code>, <code>do_steps</code> e <code>wait_for_text</code> — nenhuma coordenada digitada à mão.</p>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Como funciona</h2>
+    <div class="loop">
+      <div>O Tony tira um print da tela</div>
+      <div>A IA olha a imagem e decide</div>
+      <div>O Tony age: clica, digita, aperta teclas</div>
+      <div>Novo print para conferir</div>
+      <div>No fim, a IA guarda uma lição do que funcionou</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Duas formas de usar</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Frases em português (CLI e skill)</h3>
+        <p><code>tony "abre o youtube e toca lofi"</code>, <code>tony "conserta a internet"</code>,
+          <code>tony "procura o arquivo relatorio no pc todo"</code>. Mais de cem tipos de frase: navegador,
+          arquivos, rede, volume, programas, jogos.</p>
+      </div>
+      <div class="card">
+        <h3>Servidor MCP <em>Tony Vision &amp; Action</em></h3>
+        <p>22 ferramentas nativas para qualquer cliente MCP: print com grade de coordenadas, zoom, mouse,
+          teclado, clicar por texto (OCR), botões pela acessibilidade do sistema, espera inteligente, lotes
+          de passos e memória de lições.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="agentes">
+  <div class="wrap">
+    <h2>14 agentes que debatem</h2>
+    <p>Dois para cada função: programar, pesquisar e instalar, revisar e testar, corrigir erros, ler logs, limpar
+      e controlar o PC. Cada dupla propõe, critica e escolhe a melhor opção. Dormem até você pedir:
+      <code>tony "agentes: pesquisa python asyncio"</code>.</p>
+    <p class="note">São programas, não IAs: gastam poucos tokens. Para escrever código sozinhos, precisam de um
+      modelo local no Ollama; sem ele, a sua IA escreve e os agentes revisam.</p>
+    <p><a href="https://github.com/K4linka98/tony#-guia">Leia o guia completo</a></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Destaques do MCP</h2>
+    <table>
+      <tr><th>Ferramenta</th><th>Para quê</th></tr>
+      <tr><td><code>take_screenshot(show_grid=True)</code></td><td>Print em memória com grade numerada em coordenadas reais — menos cliques errados.</td></tr>
+      <tr><td><code>click_text("Salvar")</code></td><td>Acha o texto na tela e clica nele. Sem calcular pixels.</td></tr>
+      <tr><td><code>wait_for_text("Concluído")</code></td><td>Espera o texto aparecer (ou sumir) e responde na hora.</td></tr>
+      <tr><td><code>do_steps([...])</code></td><td>Até 20 passos numa chamada; para no primeiro erro.</td></tr>
+      <tr><td><code>list_elements()</code></td><td>Botões, links e campos da janela pela acessibilidade do sistema.</td></tr>
+      <tr><td><code>recall_lessons</code> · <code>suggest_lesson</code></td><td>Reaproveita o que já deu certo e monta lições novas para a IA revisar.</td></tr>
+      <tr><td><code>run_terminal_command</code></td><td>Terminal controlado — <strong>desligado por padrão</strong>, com bloqueio de comandos destrutivos.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="instalar">
+  <div class="wrap">
+    <h2>Instalar</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="unix">Linux / macOS</button>
+      <button role="tab" aria-selected="false" data-tab="win">Windows</button>
+      <button role="tab" aria-selected="false" data-tab="ai">Pedir para a IA</button>
+    </div>
+    <pre data-panel="unix">curl -fsSL https://raw.githubusercontent.com/K4linka98/tony/main/install.sh | bash</pre>
+    <pre data-panel="win" hidden>irm https://raw.githubusercontent.com/K4linka98/tony/main/install.ps1 | iex</pre>
+    <pre data-panel="ai" hidden>Cole na sua IA o texto do arquivo INSTALAR_NA_IA.md do repositório.
+Ela instala o Tony, a skill e registra o servidor MCP sozinha.</pre>
+    <p>O instalador cria um ambiente isolado em <code>~/.tony</code>, instala a skill nas IAs encontradas e registra
+      o servidor MCP (<code>tony instalar-mcp</code>). O Tony se atualiza sozinho pelo GitHub.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Privacidade e segurança</h2>
+    <div class="grid">
+      <div class="card"><h3 class="ok">Roda no seu PC</h3><p>O Tony não tem servidor próprio. A IA que você usa recebe os prints e textos que ele lê para ela.</p></div>
+      <div class="card"><h3 class="ok">Texto digitado nunca é gravado</h3><p>Nos logs vira <code>&lt;REDACTED_TEXT: length=N&gt;</code>; e-mails, links, tokens e caminhos pessoais são escondidos.</p></div>
+      <div class="card"><h3 class="ok">Freio de emergência</h3><p>No servidor MCP, jogue o mouse num canto da tela para parar tudo na hora (fail-safe).</p></div>
+      <div class="card"><h3 class="ok">Senhas são suas</h3><p>O Tony nunca digita senhas: em logins, ele abre a página e você digita.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Ensine o Tony</h2>
+    <p>Cada tarefa concluída pode virar uma lição anônima. Revise o seu arquivo de lições e envie por Pull Request
+      para a pasta <code>community_lessons/</code> — o CI confere o formato e recusa dados pessoais automaticamente.</p>
+    <p class="note">Lições descrevem passos (<em>"Ctrl+L foca a barra de endereços"</em>), nunca nomes, sites
+      pessoais, arquivos ou senhas.</p>
+  </div>
+</section>
+
+<footer class="wrap">
+  Licença MIT · <a href="https://github.com/K4linka98/tony">github.com/K4linka98/tony</a>
+</footer>
+
+<script>
+  document.querySelectorAll('[role="tab"]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('[role="tab"]').forEach(function (t) {
+        t.setAttribute('aria-selected', String(t === tab));
+      });
+      document.querySelectorAll('[data-panel]').forEach(function (panel) {
+        panel.hidden = panel.dataset.panel !== tab.dataset.tab;
+      });
+    });
+  });
+</script>
+</body>
+</html>

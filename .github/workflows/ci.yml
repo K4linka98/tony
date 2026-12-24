@@ -1,0 +1,98 @@
+name: Tony MCP - CI & PR Validation
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-lessons:
+    name: Lint, headless import & lessons (Linux)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tony-mcp   # the MCP server lives in this subfolder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system dependencies for GUI/Display simulation
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Install project dependencies and linter
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff
+          pip install -e ".[dev]"
+      - name: Lint with Ruff (Syntax & Code Quality)
+        run: ruff check .
+      - name: Verify MCP Server imports in virtual display
+        run: >
+          xvfb-run -a python -c
+          "import tony_mcp.server as s, tony_mcp.memory;
+          g = s.gui(); assert g.FAILSAFE is True;
+          print('Tony MCP modules loaded successfully! screen =', g.size())"
+      - name: Validate lesson JSONL files (examples + community contributions)
+        run: python scripts/validate_lessons.py
+
+  tony-mcp-tests:
+    name: tony-mcp tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: tony-mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Unit tests (never touch the real screen)
+        run: python -m pytest -q
+
+  tony-cli-tests:
+    name: Tony CLI tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[all,dev]"
+      - name: Unit tests
+        run: python -m pytest -q
+
+  installers:
+    name: Installer syntax (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: install.sh (bash -n)
+        if: runner.os == 'Linux'
+        run: bash -n install.sh
+      - name: install.ps1 (PowerShell parser)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/install.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors | ForEach-Object { Write-Error $_ }; exit 1 }
+          Write-Host "install.ps1 OK"

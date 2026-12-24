@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tony-mcp"
+version = "2.3.0"
+description = "Tony Vision & Action: MCP skill that gives any AI agent eyes (screenshots), arms (mouse/keyboard) and a local learning memory."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+keywords = ["mcp", "model-context-protocol", "computer-use", "automation", "ai-agent", "pyautogui"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Desktop Environment",
+]
+dependencies = [
+    "mcp[cli]>=1.2",
+    "pyautogui>=0.9.54",
+    "mss>=9.0",
+    "pillow>=10.0",
+    "pydantic>=2.0",
+    "pyperclip>=1.8",
+    # Active window title on Windows/macOS; Linux uses kdotool/xdotool instead.
+    "pygetwindow>=0.0.9; sys_platform != 'linux'",
+]
+
+[project.optional-dependencies]
+ocr = ["pytesseract>=0.3.10"]
+dev = ["pytest>=8", "pytesseract>=0.3.10"]
+
+[project.scripts]
+tony-mcp = "tony_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tony_mcp"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

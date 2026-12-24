@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.env
+
+# ferramentas locais de agentes (sessões com dados do PC) e testes
+.claude-flow/
+.claude/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# sobra de ferramenta local (não é do Tony)
+/DESKTOP
