@@ -16,3 +16,6 @@ htmlcov/
 
 # sobra de ferramenta local (não é do Tony)
 /DESKTOP
+.env
+__pycache__/
+node_modules/
