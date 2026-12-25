@@ -59,7 +59,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
       - name: Unit tests (never touch the real screen)
-        run: python -m pytest -q
+        run: python -m pip install numpy opencv-python-headless && python -m pytest -q
 
   tony-cli-tests:
     name: Tony CLI tests (Linux)
@@ -74,7 +74,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[all,dev]"
       - name: Unit tests
-        run: python -m pytest -q
+        run: python -m pip install numpy opencv-python-headless && python -m pytest -q
 
   installers:
     name: Installer syntax (${{ matrix.os }})
